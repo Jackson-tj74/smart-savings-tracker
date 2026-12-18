@@ -4,6 +4,7 @@ import { StatusCodes } from "http-status-codes";
 import { createUser } from "../repositories/auth.repository.js";
 import { hashPassword } from "../utils/password.util.js";
 import { handleSuccess,handleError } from "../utils/response.util.js";
+import { cookieOptions, generateToken } from "../utils/generate.util.js";
 
 
 class authcontroller{
@@ -23,6 +24,17 @@ class authcontroller{
   
   }
   }
+
+  static login = async (req, res) => {
+  try {
+    const user = req.user;
+    const token = generateToken(user?._id);
+    res.cookie("token",token, cookieOptions());  
+    return handleSuccess(res, StatusCodes.OK, "Login successfully", { token, userType: req.user.role });
+  } catch (error) {
+    return handleError(res, StatusCodes.INTERNAL_SERVER_ERROR, error.message);
+  }
+};
 }
 
 export default authcontroller
