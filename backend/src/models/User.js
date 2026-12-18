@@ -1,13 +1,24 @@
 import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema({
-
-  name: { 
+  
+   avatar:{
+     type:String,
+     required:false,
+   },
+  firstName: { 
     type: String, 
     required: true,  
     maxlength: 80,
     set: (value) => value.replace(/\s+/g, "") 
 },
+  
+  lastName: { 
+    type: String, 
+    required: true,  
+    maxlength: 80,
+    set: (value) => value.replace(/\s+/g, "") 
+  },
   
     email: { 
         type: String, 
@@ -23,9 +34,17 @@ const userSchema = new mongoose.Schema({
         minlength: 8, 
         select: false,
         set: (value) => value.replace(/\s+/g, "") 
-    }
+    },
 
+    role: {
+      type: String,
+      enum: ['client', 'Admin'],
+      default: 'client',
+   },
+    
+    
 }, { timestamps: true }
 );
 
-export default User = mongoose.model("User",userSchema)
+const User = mongoose.model("User",userSchema)
+export default User

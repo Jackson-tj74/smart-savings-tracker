@@ -1,4 +1,6 @@
-# Developer Notes
+ # Developer Notes
+
+ # notes 1:
 
 This file contains useful JavaScript concepts, code snippets, explanations, and development tips that I learn while coding.
 
@@ -44,3 +46,10 @@ This expression removes all whitespace characters from a string, including space
 
 ---------------------------------------------------------------
 
+# notes 2:
+
+`routeBodyValidation`: exist in middlwares it Validate request body
+
+`routeQueryValidation`:exist in middlwares Validate request query
+
+`repositories`: work with database
