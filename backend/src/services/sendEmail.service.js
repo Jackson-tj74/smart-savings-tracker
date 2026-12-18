@@ -1,5 +1,6 @@
 import dotenv from "dotenv";
-import nodemailer from "nodemailer";import { verifyAccountTemplate, forgotPasswordTemplate, ContactUsTemplate } from "../utils/emailTemplateUtils.js";
+import { ContactUsTemplate, forgotPasswordTemplate, verifyAccountTemplate } from "../utils/emailTamplates.util.js";
+
 
 dotenv.config({ quiet: true });
 
