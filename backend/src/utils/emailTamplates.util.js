@@ -1,5 +1,10 @@
 
+const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (character) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+})[character]);
+
 export const verifyAccountTemplate = (receiverEmail, action, link) => {
+  const safeLink = escapeHtml(link);
   return {
     to: receiverEmail,
     subject: `SMART SAVINGS TRACKER ${action}`,
@@ -25,7 +30,7 @@ export const verifyAccountTemplate = (receiverEmail, action, link) => {
                 </p>
 
                 <div style="text-align: center;">
-                  <a href="${link}"
+                  <a href="${safeLink}"
                     style="display: inline-block; background: #16A34A; color: #FFFFFF; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: 600; font-size: 15px; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);">
                     Verify Email
                   </a>
@@ -53,6 +58,7 @@ export const verifyAccountTemplate = (receiverEmail, action, link) => {
 };
 
 export const forgotPasswordTemplate = (receiverEmail, action, link) => {
+  const safeLink = escapeHtml(link);
   return {
     to: receiverEmail,
     subject: `SMART SAVINGS TRACKER ${action}`,
@@ -78,7 +84,7 @@ export const forgotPasswordTemplate = (receiverEmail, action, link) => {
                 </p>
 
                 <div style="text-align: center;">
-                  <a href="${link}"
+                  <a href="${safeLink}"
                     style="display: inline-block; background: #16A34A; color: #FFFFFF; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: 600; font-size: 15px; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);">
                     Reset Password
                   </a>
@@ -106,11 +112,15 @@ export const forgotPasswordTemplate = (receiverEmail, action, link) => {
 };
 
 export const ContactUsTemplate = (receiverEmail, fullName, email, subject, message) => {
+  const safeFullName = escapeHtml(fullName);
+  const safeEmail = escapeHtml(email);
+  const safeSubject = escapeHtml(subject);
+  const safeMessage = escapeHtml(message).replace(/\r?\n/g, "<br>");
   return {
-    from: ` ${email}`,
+    from: `SMART SAVINGS TRACKER <${process.env.SMTP_GMAIL_SENDER_EMAIL}>`,
+    replyTo: email,
     to: receiverEmail,
-    subject: `New Contact Us Message: ${subject}`,
-    from: ` ${email}`,
+    subject: `New Contact Us Message: ${String(subject).replace(/[\r\n]/g, " ")}`,
     text: `New contact message from ${fullName} (${email}). Message: ${message}`,
 
     html: `
@@ -134,19 +144,19 @@ export const ContactUsTemplate = (receiverEmail, fullName, email, subject, messa
                 <table width="100%" style="font-size:15px; color:#5A6C7D;">
                   <tr>
                     <td style="padding:8px 0;"><strong>Full Name:</strong></td>
-                    <td>${fullName}</td>
+                    <td>${safeFullName}</td>
                   </tr>
                   <tr>
                     <td style="padding:8px 0;"><strong>Email:</strong></td>
-                    <td>${email}</td>
+                    <td>${safeEmail}</td>
                   </tr>
                   <tr>
                     <td style="padding:8px 0;"><strong>Subject:</strong></td>
-                    <td>${subject}</td>
+                    <td>${safeSubject}</td>
                   </tr>
                   <tr>
                     <td style="padding:8px 0; vertical-align:top;"><strong>Message:</strong></td>
-                    <td>${message}</td>
+                    <td>${safeMessage}</td>
                   </tr>
                 </table>
 

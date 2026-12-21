@@ -65,6 +65,22 @@ export const loginValidator = Joi.object({
   password: Joi.string().min(1).required(),
 });
 
+export const emailOnlyValidator = Joi.object({
+  email: Joi.string().trim().lowercase().email().required(),
+});
+
+export const verifyEmailValidator = Joi.object({
+  token: Joi.string().hex().length(64).required(),
+});
+
+export const resetPasswordValidator = Joi.object({
+  token: Joi.string().hex().length(64).required(),
+  newPassword: Joi.string().min(8)
+    .pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9]).{8,}$/)
+    .required(),
+  confirmPassword: Joi.string().valid(Joi.ref("newPassword")).required(),
+});
+
 export const profileUpdateValidator = Joi.object({
   firstName: Joi.string().trim().max(80),
   lastName: Joi.string().trim().max(80),
