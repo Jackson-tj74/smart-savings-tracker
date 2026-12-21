@@ -65,3 +65,11 @@ export const profileUpdateValidator = Joi.object({
   lastName: Joi.string().trim().max(80),
   avatar: Joi.string().uri().allow(""),
 }).min(1);
+
+export const changePasswordValidator = Joi.object({
+  currentPassword: Joi.string().required(),
+  newPassword: Joi.string().min(8)
+    .pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9]).{8,}$/)
+    .required(),
+  confirmPassword: Joi.string().valid(Joi.ref("newPassword")).required(),
+});

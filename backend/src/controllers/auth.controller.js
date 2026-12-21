@@ -1,8 +1,9 @@
 
 
 import { StatusCodes } from "http-status-codes";
-import { createUser, updateUserById } from "../repositories/auth.repository.js";
+import { createUser, findUserByIdWithPassword, updateUserById } from "../repositories/auth.repository.js";
 import { hashPassword } from "../utils/password.util.js";
+import { comparePassword } from "../utils/password.util.js";
 import { handleSuccess,handleError } from "../utils/response.util.js";
 import { cookieOptions, generateToken } from "../utils/generate.util.js";
 
@@ -57,6 +58,21 @@ class authcontroller{
       });
     } catch (error) {
       return handleError(res, error.statusCode || StatusCodes.INTERNAL_SERVER_ERROR, error.message);
+    }
+  };
+
+  static changePassword = async (req, res) => {
+    try {
+      const user = await findUserByIdWithPassword(req.user._id);
+      if (!user || !comparePassword(req.body.currentPassword, user.password)) {
+        return handleError(res, StatusCodes.UNAUTHORIZED, "Current password is incorrect");
+      }
+      user.password = hashPassword(req.body.newPassword);
+      await user.save();
+      res.clearCookie("token", cookieOptions());
+      return handleSuccess(res, StatusCodes.OK, "Password updated successfully. Please log in again.");
+    } catch (error) {
+      return handleError(res, StatusCodes.INTERNAL_SERVER_ERROR, error.message);
     }
   };
 }
