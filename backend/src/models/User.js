@@ -6,6 +6,7 @@ const userSchema = new mongoose.Schema({
      type:String,
      required:false,
    },
+  avatarPublicId: { type: String, select: false },
   firstName: { 
     type: String, 
     required: true,  
