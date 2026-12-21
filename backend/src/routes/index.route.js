@@ -1,11 +1,13 @@
 import express from "express"
 import authRouter from "./auth.route.js";
 import savingsGoalRouter from "./savingsGoal.route.js";
+import depositRouter from "./deposit.route.js";
 
 
 const mainRouter = express.Router();
 
 mainRouter.use("/auth",authRouter);
 mainRouter.use("/goals", savingsGoalRouter);
+mainRouter.use("/deposits", depositRouter);
 
 export default mainRouter;
