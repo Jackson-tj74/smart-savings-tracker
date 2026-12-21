@@ -59,3 +59,9 @@ export const signupValidator = Joi.object({
       "any.required": "Confirm password is required",
     }),
 });
+
+export const profileUpdateValidator = Joi.object({
+  firstName: Joi.string().trim().max(80),
+  lastName: Joi.string().trim().max(80),
+  avatar: Joi.string().uri().allow(""),
+}).min(1);

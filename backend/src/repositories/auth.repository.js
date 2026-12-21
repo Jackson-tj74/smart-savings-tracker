@@ -8,7 +8,16 @@ const findUser = (email) => {
   return User.findOne(email)
 }
 
+const findUserById = (id) => User.findById(id);
+
+const updateUserById = (id, data) => User.findByIdAndUpdate(id, data, {
+  new: true,
+  runValidators: true,
+});
+
 export {
     createUser,
-    findUser
+    findUser,
+    findUserById,
+    updateUserById
 }
