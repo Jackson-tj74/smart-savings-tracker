@@ -60,6 +60,11 @@ export const signupValidator = Joi.object({
     }),
 });
 
+export const loginValidator = Joi.object({
+  email: Joi.string().trim().lowercase().email().required(),
+  password: Joi.string().min(1).required(),
+});
+
 export const profileUpdateValidator = Joi.object({
   firstName: Joi.string().trim().max(80),
   lastName: Joi.string().trim().max(80),

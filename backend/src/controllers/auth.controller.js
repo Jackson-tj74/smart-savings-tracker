@@ -14,11 +14,12 @@ class authcontroller{
     try {
       
       delete req.body.confirmPassword;
-      const result = await createUser({
+      const user = await createUser({
         ...req.body,
-        password: hashPassword(req.body.password)});
-      return handleSuccess(res,StatusCodes.CREATED,"Account created successfully.",result
-);
+        password: await hashPassword(req.body.password)});
+      return handleSuccess(res, StatusCodes.CREATED, "Account created successfully.", {
+        user: { id: user._id, firstName: user.firstName, lastName: user.lastName, email: user.email },
+      });
   } catch (error) { 
     console.log(error)
     return handleError(res,StatusCodes.INTERNAL_SERVER_ERROR,error.message) 
@@ -64,10 +65,10 @@ class authcontroller{
   static changePassword = async (req, res) => {
     try {
       const user = await findUserByIdWithPassword(req.user._id);
-      if (!user || !comparePassword(req.body.currentPassword, user.password)) {
+      if (!user || !(await comparePassword(req.body.currentPassword, user.password))) {
         return handleError(res, StatusCodes.UNAUTHORIZED, "Current password is incorrect");
       }
-      user.password = hashPassword(req.body.newPassword);
+      user.password = await hashPassword(req.body.newPassword);
       await user.save();
       res.clearCookie("token", cookieOptions());
       return handleSuccess(res, StatusCodes.OK, "Password updated successfully. Please log in again.");
