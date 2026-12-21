@@ -10,5 +10,6 @@ const authRouter = express.Router();
 
 authRouter.post("/signup",routeBodyValidation(signupValidator),userExist,authcontroller.signup);
 authRouter.post("/login",isAccountFind,isPasswordMatch,authcontroller.login);
+authRouter.post("/logout", authcontroller.logout);
 
 export default authRouter;

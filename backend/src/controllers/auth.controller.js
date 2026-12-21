@@ -35,6 +35,11 @@ class authcontroller{
     return handleError(res, StatusCodes.INTERNAL_SERVER_ERROR, error.message);
   }
 };
+
+  static logout = async (_req, res) => {
+    res.clearCookie("token", cookieOptions());
+    return handleSuccess(res, StatusCodes.OK, "Logout successfully");
+  };
 }
 
 export default authcontroller
