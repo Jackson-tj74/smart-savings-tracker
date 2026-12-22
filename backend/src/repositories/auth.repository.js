@@ -10,6 +10,8 @@ const findUser = (email) => {
 
 const findUserById = (id) => User.findById(id);
 
+const findUserByIdWithPassword = (id) => User.findById(id).select("+password");
+
 const updateUserById = (id, data) => User.findByIdAndUpdate(id, data, {
   new: true,
   runValidators: true,
@@ -19,5 +21,6 @@ export {
     createUser,
     findUser,
     findUserById,
+    findUserByIdWithPassword,
     updateUserById
 }
