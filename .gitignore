@@ -1,3 +1,5 @@
 node_modules
 .env
 package-lock.json
+# Local Git backup
+smart-savings-tracker-before-author-fix.bundle

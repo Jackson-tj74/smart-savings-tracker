@@ -1,7 +1,7 @@
 
 
 import { StatusCodes } from "http-status-codes";
-import { createUser } from "../repositories/auth.repository.js";
+import { createUser, updateUserById } from "../repositories/auth.repository.js";
 import { hashPassword } from "../utils/password.util.js";
 import { handleSuccess,handleError } from "../utils/response.util.js";
 import { cookieOptions, generateToken } from "../utils/generate.util.js";
@@ -35,6 +35,30 @@ class authcontroller{
     return handleError(res, StatusCodes.INTERNAL_SERVER_ERROR, error.message);
   }
 };
+
+  static logout = async (_req, res) => {
+    res.clearCookie("token", cookieOptions());
+    return handleSuccess(res, StatusCodes.OK, "Logout successfully");
+  };
+
+  static profile = async (req, res) => {
+    const { _id, firstName, lastName, email, role, avatar, createdAt, updatedAt } = req.user;
+    return handleSuccess(res, StatusCodes.OK, "Profile retrieved successfully", {
+      id: _id, firstName, lastName, email, role, avatar, createdAt, updatedAt,
+    });
+  };
+
+  static updateProfile = async (req, res) => {
+    try {
+      const user = await updateUserById(req.user._id, req.body);
+      const { _id, firstName, lastName, email, role, avatar, createdAt, updatedAt } = user;
+      return handleSuccess(res, StatusCodes.OK, "Profile updated successfully", {
+        id: _id, firstName, lastName, email, role, avatar, createdAt, updatedAt,
+      });
+    } catch (error) {
+      return handleError(res, error.statusCode || StatusCodes.INTERNAL_SERVER_ERROR, error.message);
+    }
+  };
 }
 
 export default authcontroller
