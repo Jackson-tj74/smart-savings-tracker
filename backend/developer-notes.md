@@ -329,3 +329,233 @@ Follow this order whenever you need to correct commit author information:
 12. Push the corrected branch using `--force-with-lease`.
 
 **Always verify commit ownership before changing author information.**
+
+
+# How to Check Differences Between a Feature Branch and the Main Branch
+
+Use this guide when you want to check whether your current feature branch contains commits or code changes that are not yet included in the main development branch on GitHub.
+
+In this project, the main development branch is:
+
+```bash
+develop
+```
+
+For example, assume you are currently working on:
+
+```bash
+feature/user-profile
+```
+
+## Step 1: Check Your Current Branch
+
+Run:
+
+```bash
+git branch
+```
+
+The branch marked with `*` is your current branch.
+
+To display only the current branch name:
+
+```bash
+git branch --show-current
+```
+
+## Step 2: Fetch the Latest Changes from GitHub
+
+Before comparing branches, update your local information about remote branches:
+
+```bash
+git fetch origin
+```
+
+**Explanation:**
+
+- `git fetch`: Retrieves the latest commits and branch information from the remote repository.
+- `origin`: Refers to the remote GitHub repository.
+- It does not automatically merge changes into your current branch or modify your working files.
+
+## Step 3: Check Commits in Your Feature Branch That Are Not in Develop
+
+Run:
+
+```bash
+git log origin/develop..HEAD --oneline
+```
+
+**Explanation:**
+
+- `origin/develop`: The latest known develop branch on GitHub.
+- `HEAD`: Your currently checked-out branch.
+- `..`: Shows commits reachable from the right side but not from the left side.
+- `--oneline`: Displays each commit in a short format.
+
+**Important:** This command shows commits in your current local branch that are not included in `origin/develop`.
+
+## Step 4: Compare Both Branches at the Same Time
+
+Run:
+
+```bash
+git log --oneline --left-right origin/develop...HEAD
+```
+
+This command displays commits that exist on one branch but not the other.
+
+**Understanding the symbols:**
+
+| Symbol | Meaning |
+|---|---|
+| `<` | Commit exists in `origin/develop` but not in your current branch. |
+| `>` | Commit exists in your current branch but not in `origin/develop`. |
+
+For example:
+
+```text
+< abc1234 Add savings dashboard
+> def5678 Add user profile endpoint
+> ghi9012 Add profile validation
+```
+
+This means:
+- `develop` has one commit that your feature branch does not have.
+- Your feature branch has two commits that are not in `develop`.
+
+## Step 5: Compare Changed Files
+
+To see which files have changed between your feature branch and develop:
+
+```bash
+git diff origin/develop...HEAD --stat
+```
+
+This displays a summary of changed files, including:
+- Files added.
+- Files modified.
+- Files deleted.
+- Number of insertions and deletions.
+
+To see the actual code differences:
+
+```bash
+git diff origin/develop...HEAD
+```
+
+## Step 6: Compare Your Local Branch with Its GitHub Version
+
+Sometimes your local feature branch and the remote GitHub branch may contain different commits.
+
+First, fetch the latest information:
+
+```bash
+git fetch origin
+```
+
+Then run:
+
+```bash
+git log --oneline --left-right HEAD...origin/feature/user-profile
+```
+
+Replace `feature/user-profile` with your actual branch name.
+
+**Understanding the symbols:**
+
+| Symbol | Meaning |
+|---|---|
+| `<` | Commit exists locally but not on GitHub. |
+| `>` | Commit exists on GitHub but not locally. |
+
+To check the current branch status:
+
+```bash
+git status -sb
+```
+
+Example:
+
+```text
+## feature/user-profile...origin/feature/user-profile [behind 2]
+```
+
+This means your local branch is two commits behind its remote version.
+
+## Step 7: Compare the GitHub Feature Branch Directly with GitHub Develop
+
+If you want to check the commits that exist on GitHub's feature branch but are not yet included in GitHub's develop branch, run:
+
+```bash
+git log origin/develop..origin/feature/user-profile --oneline
+```
+
+To check the changed files:
+
+```bash
+git diff origin/develop...origin/feature/user-profile --stat
+```
+
+This is useful when your local branch might be outdated.
+
+## Understanding the Main Commands
+
+| Command | Purpose |
+|---|---|
+| `git fetch origin` | Updates remote branch information. |
+| `git branch` | Lists local branches. |
+| `git branch --show-current` | Shows the current branch. |
+| `git status -sb` | Shows local and remote branch status. |
+| `git log origin/develop..HEAD --oneline` | Shows commits in the current branch but not in remote develop. |
+| `git log --left-right origin/develop...HEAD` | Compares commits on both branches. |
+| `git diff origin/develop...HEAD --stat` | Shows a summary of changed files. |
+| `git diff origin/develop...HEAD` | Shows actual code differences. |
+| `git log origin/develop..origin/feature/user-profile` | Compares GitHub feature branch commits against GitHub develop. |
+
+## Recommended Workflow
+
+Whenever you want to check whether your feature branch contains changes that are not yet in the main development branch, follow this order:
+
+**1. Check your current branch:**
+
+```bash
+git branch --show-current
+```
+
+**2. Fetch the latest remote information:**
+
+```bash
+git fetch origin
+```
+
+**3. Compare commits:**
+
+```bash
+git log --oneline --left-right origin/develop...HEAD
+```
+
+**4. Check changed files:**
+
+```bash
+git diff origin/develop...HEAD --stat
+```
+
+**5. Check whether your local branch is synchronized with GitHub:**
+
+```bash
+git status -sb
+```
+
+## Important Notes
+
+- Always run `git fetch origin` before comparing remote branches.
+- `origin/develop` represents the remote development branch.
+- `HEAD` represents your current local branch.
+- An empty result from `git log origin/develop..HEAD` means there are no commits unique to your current branch compared with remote develop.
+- An empty result does not necessarily mean both branches are identical; your feature branch might be behind develop.
+- `git diff` compares code changes, while `git log` compares commit history.
+- These commands only inspect branch differences; they do not merge, delete, or push commits.
+
+**Key Takeaway:**
+
+Use `git log` to compare commit history and `git diff` to compare code changes. Always fetch the latest remote information before checking differences.
