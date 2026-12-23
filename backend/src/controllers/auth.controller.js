@@ -1,11 +1,12 @@
 
 
 import { StatusCodes } from "http-status-codes";
-import { createUser, findUserByIdWithPassword, updateUserById } from "../repositories/auth.repository.js";
+import { createUser, findUserByIdWithAvatar, findUserByIdWithPassword, updateUserById } from "../repositories/auth.repository.js";
 import { hashPassword } from "../utils/password.util.js";
 import { comparePassword } from "../utils/password.util.js";
 import { handleSuccess,handleError } from "../utils/response.util.js";
 import { cookieOptions, generateToken } from "../utils/generate.util.js";
+import { deleteAvatar, uploadAvatar as uploadAvatarToCloudinary } from "../services/cloudinary.service.js";
 
 
 class authcontroller{
@@ -59,6 +60,48 @@ class authcontroller{
       });
     } catch (error) {
       return handleError(res, error.statusCode || StatusCodes.INTERNAL_SERVER_ERROR, error.message);
+    }
+  };
+
+  static uploadAvatar = async (req, res) => {
+    if (!req.file) {
+      return handleError(res, StatusCodes.BAD_REQUEST, "Avatar image is required in the 'avatar' form field");
+    }
+    const { buffer, mimetype } = req.file;
+    const isJpeg = mimetype === "image/jpeg" && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+    const isPng = mimetype === "image/png" && buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    const isWebp = mimetype === "image/webp" && buffer.toString("ascii", 0, 4) === "RIFF" && buffer.toString("ascii", 8, 12) === "WEBP";
+    if (!isJpeg && !isPng && !isWebp) {
+      return handleError(res, StatusCodes.BAD_REQUEST, "Uploaded file content does not match a supported image type");
+    }
+
+    let uploaded;
+    try {
+      uploaded = await uploadAvatarToCloudinary(req.file, req.user._id);
+      const user = await findUserByIdWithAvatar(req.user._id);
+      if (!user) {
+        await deleteAvatar(uploaded.publicId);
+        return handleError(res, StatusCodes.NOT_FOUND, "User not found");
+      }
+      const oldPublicId = user.avatarPublicId;
+      user.avatar = uploaded.url;
+      user.avatarPublicId = uploaded.publicId;
+      await user.save();
+      if (oldPublicId && oldPublicId !== uploaded.publicId) {
+        try {
+          await deleteAvatar(oldPublicId);
+        } catch {
+          console.error("Previous avatar cleanup failed");
+        }
+      }
+      return handleSuccess(res, StatusCodes.OK, "Avatar uploaded successfully", {
+        avatar: uploaded.url,
+      });
+    } catch (error) {
+      if (uploaded?.publicId) {
+        try { await deleteAvatar(uploaded.publicId); } catch { /* keep the original upload error */ }
+      }
+      return handleError(res, StatusCodes.SERVICE_UNAVAILABLE, "Avatar upload could not be completed");
     }
   };
 

@@ -12,6 +12,8 @@ const findUserById = (id) => User.findById(id);
 
 const findUserByIdWithPassword = (id) => User.findById(id).select("+password");
 
+const findUserByIdWithAvatar = (id) => User.findById(id).select("+avatarPublicId");
+
 const findUserByTokenHash = (field, tokenHash) => {
   if (!["emailVerificationTokenHash", "passwordResetTokenHash"].includes(field)) {
     throw new Error("Unsupported token field");
@@ -29,6 +31,7 @@ export {
     findUser,
     findUserById,
     findUserByIdWithPassword,
+    findUserByIdWithAvatar,
     findUserByTokenHash,
     updateUserById
 }
