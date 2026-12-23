@@ -1,37 +1,26 @@
-import User from "../models/User.js"
+import User from "../models/User.js";
 
-const createUser = (data) => {
-  return User.create(data)
-}
-
-const findUser = (email) => {
-  return User.findOne(email)
-}
-
-const findUserById = (id) => User.findById(id);
-
-const findUserByIdWithPassword = (id) => User.findById(id).select("+password");
-
-const findUserByIdWithAvatar = (id) => User.findById(id).select("+avatarPublicId");
-
-const findUserByTokenHash = (field, tokenHash) => {
-  if (!["emailVerificationTokenHash", "passwordResetTokenHash"].includes(field)) {
-    throw new Error("Unsupported token field");
-  }
-  return User.findOne({ [field]: tokenHash }).select(`+${field} +${field === "emailVerificationTokenHash" ? "emailVerificationExpires" : "passwordResetExpires"}`);
+const TOKEN_EXPIRY_FIELDS = {
+  emailVerificationTokenHash: "emailVerificationExpires",
+  passwordResetTokenHash: "passwordResetExpires",
 };
 
-const updateUserById = (id, data) => User.findByIdAndUpdate(id, data, {
-  new: true,
-  runValidators: true,
-});
+export const createUser = (data) => User.create(data);
 
-export {
-    createUser,
-    findUser,
-    findUserById,
-    findUserByIdWithPassword,
-    findUserByIdWithAvatar,
-    findUserByTokenHash,
-    updateUserById
-}
+export const findUser = (email) => User.findOne(email);
+
+export const findUserById = (id) => User.findById(id);
+
+export const findUserByIdWithPassword = (id) => User.findById(id).select("+password");
+
+export const findUserByIdWithAvatar = (id) => User.findById(id).select("+avatarPublicId");
+
+export const findUserByTokenHash = (field, tokenHash) => {
+  const expiryField = TOKEN_EXPIRY_FIELDS[field];
+  if (!expiryField) throw new Error("Unsupported token field");
+
+  return User.findOne({ [field]: tokenHash }).select(`+${field} +${expiryField}`);
+};
+
+export const updateUserById = (id, data) =>
+  User.findByIdAndUpdate(id, data, { new: true, runValidators: true });
