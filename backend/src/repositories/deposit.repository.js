@@ -2,6 +2,11 @@ import mongoose from "mongoose";
 import Deposit from "../models/Deposit.js";
 import SavingsGoal from "../models/SavingsGoal.js";
 
+const updateGoalTotal = (goal, currentAmount) => {
+  goal.currentAmount = currentAmount;
+  goal.status = currentAmount >= goal.targetAmount ? "completed" : "active";
+};
+
 export const createDeposit = async (userId, goalId, data) => {
   const session = await mongoose.startSession();
   let result;
@@ -15,8 +20,7 @@ export const createDeposit = async (userId, goalId, data) => {
         throw error;
       }
       const [deposit] = await Deposit.create([{ user: userId, goal: goalId, ...data }], { session });
-      goal.currentAmount += data.amount;
-      goal.status = goal.currentAmount >= goal.targetAmount ? "completed" : "active";
+      updateGoalTotal(goal, goal.currentAmount + data.amount);
       await goal.save({ session });
       result = deposit;
     });
@@ -47,8 +51,7 @@ export const updateDeposit = async (userId, depositId, data) => {
         error.statusCode = 400;
         throw error;
       }
-      goal.currentAmount = nextTotal;
-      goal.status = nextTotal >= goal.targetAmount ? "completed" : "active";
+      updateGoalTotal(goal, nextTotal);
       await goal.save({ session });
       Object.assign(deposit, data);
       await deposit.save({ session });
@@ -69,8 +72,7 @@ export const removeDeposit = async (userId, depositId) => {
       if (!deposit) return;
       const goal = await SavingsGoal.findOne({ _id: deposit.goal, user: userId }).session(session);
       if (!goal) return;
-      goal.currentAmount = Math.max(0, goal.currentAmount - deposit.amount);
-      goal.status = goal.currentAmount >= goal.targetAmount ? "completed" : "active";
+      updateGoalTotal(goal, Math.max(0, goal.currentAmount - deposit.amount));
       await goal.save({ session });
       await deposit.deleteOne({ session });
       result = deposit;

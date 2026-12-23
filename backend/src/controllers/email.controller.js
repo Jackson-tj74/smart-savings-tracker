@@ -2,19 +2,10 @@ import { createHash } from "node:crypto";
 import { StatusCodes } from "http-status-codes";
 import { findUser, findUserByTokenHash } from "../repositories/auth.repository.js";
 import { generateOneTimeToken } from "../utils/generate.util.js";
+import { clientLink, sendVerificationEmail } from "../services/emailToken.service.js";
 import { hashPassword } from "../utils/password.util.js";
 import { handleError, handleSuccess } from "../utils/response.util.js";
 import { sendEmail } from "../services/sendEmail.service.js";
-
-const clientLink = (path, token) => {
-  const clientUrl = process.env.CLIENT_URL;
-  if (!clientUrl) throw new Error("CLIENT_URL is not configured");
-  const url = new URL(clientUrl);
-  if (!["http:", "https:"].includes(url.protocol)) throw new Error("CLIENT_URL must use HTTP or HTTPS");
-  url.pathname = `${url.pathname.replace(/\/$/, "")}/${path}`;
-  url.searchParams.set("token", token);
-  return url.toString();
-};
 
 const genericEmailMessage = "If the account is eligible, an email will be sent shortly.";
 
@@ -23,18 +14,10 @@ const emailController = {
     try {
       const user = await findUser({ email: req.body.email });
       if (user && !user.emailVerified) {
-        const { token, tokenHash } = generateOneTimeToken();
-        user.emailVerificationTokenHash = tokenHash;
-        user.emailVerificationExpires = new Date(Date.now() + 60 * 60 * 1000);
-        await user.save();
         try {
-          await sendEmail({
-            action: "verify-account",
-            receiverEmail: user.email,
-            link: clientLink("verify-email", token),
-          });
-        } catch {
-          console.error("Verification email delivery failed");
+          await sendVerificationEmail(user);
+        } catch (error) {
+          console.error("Verification email delivery failed:", error.message);
         }
       }
       return handleSuccess(res, StatusCodes.OK, genericEmailMessage);
@@ -72,8 +55,8 @@ const emailController = {
             receiverEmail: user.email,
             link: clientLink("reset-password", token),
           });
-        } catch {
-          // Keep the same public response for known and unknown email addresses.
+        } catch (error) {
+          console.error("Password reset email delivery failed:", error.message);
         }
       }
       return handleSuccess(res, StatusCodes.OK, genericEmailMessage);
@@ -106,6 +89,7 @@ const emailController = {
       await sendEmail({ action: "contact-us", receiverEmail, ...req.body });
       return handleSuccess(res, StatusCodes.OK, "Contact message sent successfully");
     } catch (error) {
+      console.error("Contact email delivery failed:", error.message);
       return handleError(res, StatusCodes.SERVICE_UNAVAILABLE, "Contact message could not be sent");
     }
   },
