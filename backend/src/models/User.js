@@ -27,6 +27,12 @@ const userSchema = new mongoose.Schema({
         lowercase: true, 
         set: (value) => value.replace(/\s+/g, "") 
     },
+
+    emailVerified: { type: Boolean, default: false },
+    emailVerificationTokenHash: { type: String, select: false },
+    emailVerificationExpires: { type: Date, select: false },
+    passwordResetTokenHash: { type: String, select: false },
+    passwordResetExpires: { type: Date, select: false },
   
     password: { 
         type: String, 

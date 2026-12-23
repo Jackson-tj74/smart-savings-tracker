@@ -12,6 +12,13 @@ const findUserById = (id) => User.findById(id);
 
 const findUserByIdWithPassword = (id) => User.findById(id).select("+password");
 
+const findUserByTokenHash = (field, tokenHash) => {
+  if (!["emailVerificationTokenHash", "passwordResetTokenHash"].includes(field)) {
+    throw new Error("Unsupported token field");
+  }
+  return User.findOne({ [field]: tokenHash }).select(`+${field} +${field === "emailVerificationTokenHash" ? "emailVerificationExpires" : "passwordResetExpires"}`);
+};
+
 const updateUserById = (id, data) => User.findByIdAndUpdate(id, data, {
   new: true,
   runValidators: true,
@@ -22,5 +29,6 @@ export {
     findUser,
     findUserById,
     findUserByIdWithPassword,
+    findUserByTokenHash,
     updateUserById
 }

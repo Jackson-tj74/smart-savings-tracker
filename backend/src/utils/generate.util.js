@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken"
+import { createHash, randomBytes } from "node:crypto";
 import ENV from "../config/env.js";
 
 function generateToken(userId) {
@@ -9,6 +10,14 @@ function generateToken(userId) {
   });
 }
 
+function generateOneTimeToken() {
+  const token = randomBytes(32).toString("hex");
+  return {
+    token,
+    tokenHash: createHash("sha256").update(token).digest("hex"),
+  };
+}
+
 const cookieOptions = () => ({
   httpOnly: true,
   secure: String(process.env.COOKIE_SECURE).toLowerCase() === "true",
@@ -16,4 +25,4 @@ const cookieOptions = () => ({
   maxAge: 24 * 60 * 60 * 1000,
   path: "/"
 });
-export { generateToken,cookieOptions}
+export { generateToken, generateOneTimeToken, cookieOptions }
